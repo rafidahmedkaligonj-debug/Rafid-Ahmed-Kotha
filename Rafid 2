@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafid Professional Website</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+body{background:#f5f6fa;color:#2c3e50;}
+nav{background:#34495e;color:white;padding:15px;text-align:center;font-size:22px;border-bottom:2px solid #2980b9;}
+.container{max-width:600px;margin:auto;padding:20px;}
+input, textarea, button{width:100%;padding:10px;margin:8px 0;border-radius:5px;border:1px solid #ccc;}
+textarea{resize:none;}
+button{background:#3498db;color:white;border:none;cursor:pointer;transition:0.3s;}
+button:hover{background:#2980b9;}
+.logout{background:#e74c3c;margin-top:10px;}
+.card{background:white;padding:15px;margin-top:15px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.card img{max-width:100%;margin-top:10px;border-radius:8px;}
+.card button{background:#e74c3c;width:auto;padding:6px 12px;float:right;margin-top:10px;}
+.hidden{display:none;}
+h2{text-align:center;margin-bottom:15px;}
+p{text-align:center;}
+@media(max-width:768px){.container{padding:10px;}nav{font-size:20px;}}
+</style>
+</head>
+<body>
+
+<nav>Rafid Professional Website</nav>
+
+<div class="container">
+
+<div id="signupSection">
+<h2>Sign Up</h2>
+<input type="text" id="signupUser" placeholder="Username">
+<input type="password" id="signupPass" placeholder="Password">
+<button onclick="signup()">Create Account</button>
+<p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<div id="loginSection" class="hidden">
+<h2>Login</h2>
+<input type="text" id="loginUser" placeholder="Username">
+<input type="password" id="loginPass" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<h2>Dashboard</h2>
+<input type="text" id="postTitle" placeholder="Post Title">
+<textarea id="postDesc" placeholder="Write your description..." rows="4"></textarea>
+<input type="file" id="postImage" accept="image/*">
+<button onclick="addPost()">Add Post</button>
+<div id="postsOutput"></div>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+function showLogin(){signupSection.classList.add("hidden");loginSection.classList.remove("hidden");}
+function showSignup(){loginSection.classList.add("hidden");signupSection.classList.remove("hidden");}
+function signup(){
+let user=document.getElementById("signupUser").value;
+let pass=document.getElementById("signupPass").value;
+if(user===""||pass===""){alert("Please fill all fields");return;}
+localStorage.setItem("username",user);
+localStorage.setItem("password",pass);
+alert("Account Created Successfully!");
+showLogin();
+}
+function login(){
+let user=document.getElementById("loginUser").value;
+let pass=document.getElementById("loginPass").value;
+let savedUser=localStorage.getItem("username");
+let savedPass=localStorage.getItem("password");
+if(user===savedUser && pass===savedPass){
+loginSection.classList.add("hidden");
+dashboard.classList.remove("hidden");
+loadPosts();
+}else{alert("Incorrect Username or Password");}
+}
+function addPost(){
+let title=document.getElementById("postTitle").value;
+let desc=document.getElementById("postDesc").value;
+let file=document.getElementById("postImage").files[0];
+if(title===""||desc===""){alert("Fill title and description");return;}
+let reader=new FileReader();
+reader.onload=function(){
+let imgData=reader.result;
+let posts=JSON.parse(localStorage.getItem("posts"))||[];
+posts.push({title:title,desc:desc,img:imgData});
+localStorage.setItem("posts",JSON.stringify(posts));
+loadPosts();
+document.getElementById("postTitle").value="";
+document.getElementById("postDesc").value="";
+document.getElementById("postImage").value="";
+};
+if(file){reader.readAsDataURL(file);}else{
+let posts=JSON.parse(localStorage.getItem("posts"))||[];
+posts.push({title:title,desc:desc,img:null});
+localStorage.setItem("posts",JSON.stringify(posts));
+loadPosts();
+document.getElementById("postTitle").value="";
+document.getElementById("postDesc").value="";
+}
+}
+function loadPosts(){
+let posts=JSON.parse(localStorage.getItem("posts"))||[];
+let output=document.getElementById("postsOutput");
+output.innerHTML="";
+posts.forEach((p,i)=>{
+output.innerHTML+=`
+<div class="card">
+<h3>${p.title}</h3>
+<p>${p.desc}</p>
+${p.img?`<img src="${p.img}">`:''}
+<button onclick="deletePost(${i})">Delete</button>
+</div>
+`;
+});
+}
+function deletePost(i){
+let posts=JSON.parse(localStorage.getItem("posts"))||[];
+posts.splice(i,1);
+localStorage.setItem("posts",JSON.stringify(posts));
+loadPosts();
+}
+function logout(){dashboard.classList.add("hidden");loginSection.classList.remove("hidden");}
+</script>
+
+</body>
+</html>
